@@ -1,0 +1,10 @@
+/* Dot-matrix instrument panel */
+:root { --accent:#e83d31; --accent-2:#f3e9db; }
+body { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+body:before { pointer-events:none; }
+button, input, select, textarea { font-family: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #e83d31; outline-offset: 3px; }
+.brand, .brand-name, .app-name { letter-spacing:.18em; text-transform:uppercase; }
+.app-header, .header { border-bottom:1px solid rgba(220,55,45,.5); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+body { background: #151515; background-image:radial-gradient(#3e3e3e 1px,transparent 1px); background-size:7px 7px; } :root { --accent:#ed483e; --accent-2:#eae7dd; --accent-3:#d4d0c5; --bg:#171717; --bg-2:#222; --border:rgba(230,230,220,.25); --text:#f3f0e9; } .brand-name { color:#f3f0e9; }

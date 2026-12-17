@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doti — Dot matrix edition</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="personal-touch.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ============ HEADER / STATUS ============ -->
+  <header class="header">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">DOTI</span>
+    </div>
+    <div class="header-status">
+      <span id="headerLocation" class="header-chip">Locating…</span>
+      <span id="headerTemp" class="header-chip hidden"></span>
+      <span id="headerCondition" class="header-chip hidden"></span>
+    </div>
+  </header>
+
+  <!-- ============ MAIN GRID ============ -->
+  <main class="main-grid">
+
+    <!-- LEFT : CLOCK -->
+    <section class="clock-panel" id="clockPanel">
+      <div class="clock-inner">
+        <div class="clock-time-row">
+          <div class="clock-time" id="clockTime">--:--</div>
+          <div class="clock-ampm-sec">
+            <div class="clock-ampm" id="clockAmPm">--</div>
+            <div class="clock-sec" id="clockSec">-- SEC</div>
+          </div>
+        </div>
+        <div class="clock-date" id="clockDate">—</div>
+        <div class="clock-day" id="clockDay">—</div>
+        <div class="clock-location" id="clockLocation">—</div>
+
+        <!-- Upcoming alarms -->
+        <div class="upcoming-alarms" id="upcomingAlarms"></div>
+
+        <!-- Add alarm button -->
+        <button class="btn btn-primary add-alarm-btn" id="addAlarmBtn">+ New Alarm</button>
+      </div>
+    </section>
+
+    <!-- RIGHT : GRAPH + WEATHER -->
+    <section class="right-panel">
+      <div class="graph-card">
+        <div class="graph-head">
+          <div class="graph-title" id="graphTitle">Temperature</div>
+          <div class="graph-controls">
+            <div class="seg" id="datasetSeg">
+              <button class="seg-btn active" data-ds="temperature">Temp</button>
+              <button class="seg-btn" data-ds="precipitation">Rain</button>
+              <button class="seg-btn" data-ds="humidity">Humidity</button>
+              <button class="seg-btn" data-ds="wind">Wind</button>
+              <button class="seg-btn" data-ds="pressure">Pressure</button>
+              <button class="seg-btn" data-ds="cloud">Cloud</button>
+              <button class="seg-btn" data-ds="uv">UV</button>
+            </div>
+            <div class="seg" id="timescaleSeg">
+              <button class="seg-btn active" data-ts="hourly">Hourly</button>
+              <button class="seg-btn" data-ts="daily">Daily</button>
+            </div>
+          </div>
+        </div>
+        <div class="graph-body">
+          <canvas id="weatherChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Weather summary -->
+      <div class="weather-summary" id="weatherSummary">
+        <div class="ws-head">CURRENT WEATHER</div>
+        <div class="ws-main">
+          <div class="ws-temp" id="wsTemp">--°</div>
+          <div class="ws-cond">
+            <div class="ws-cond-text" id="wsCond">—</div>
+            <div class="ws-feels" id="wsFeels">Feels like --°</div>
+          </div>
+        </div>
+        <div class="ws-grid">
+          <div class="ws-item"><span class="ws-label">Humidity</span><span class="ws-value" id="wsHumidity">--%</span></div>
+          <div class="ws-item"><span class="ws-label">Wind</span><span class="ws-value" id="wsWind">-- km/h</span></div>
+          <div class="ws-item"><span class="ws-label">Pressure</span><span class="ws-value" id="wsPressure">-- hPa</span></div>
+          <div class="ws-item"><span class="ws-label">Rain</span><span class="ws-value" id="wsRain">-- mm</span></div>
+          <div class="ws-item"><span class="ws-label">UV</span><span class="ws-value" id="wsUV">--</span></div>
+          <div class="ws-item"><span class="ws-label">Cloud</span><span class="ws-value" id="wsCloud">--%</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ NOTES / CHECKLIST ============ -->
+  <section class="notes-panel">
+    <div class="notes-col">
+      <div class="panel-title">KEY POINTS</div>
+      <div class="task-input-row">
+        <input type="text" id="taskInput" class="text-input" placeholder="Add a task and press Enter…" maxlength="120">
+        <button class="btn btn-ghost" id="taskAddBtn">Add</button>
+      </div>
+      <ul class="task-list" id="taskList"></ul>
+    </div>
+    <div class="notes-col">
+      <div class="panel-title">NOTES</div>
+      <textarea id="notesArea" class="notes-area" placeholder="Write something here…" rows="6"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM BAR ============ -->
+  <footer class="bottom-bar">
+    <div class="loc-search">
+      <span class="bb-label">Location</span>
+      <input type="text" id="locationInput" class="text-input" placeholder="Search city…">
+      <button class="btn btn-ghost" id="locationSearchBtn">Search</button>
+      <div class="loc-results hidden" id="locResults"></div>
+    </div>
+    <div class="bb-current" id="bbCurrent">Current: —</div>
+    <div class="bb-controls">
+      <button class="btn btn-ghost" id="geoBtn" title="Use my location">📍 My Location</button>
+      <button class="btn btn-ghost" id="unitBtn" title="Toggle °C/°F">°C</button>
+      <button class="btn btn-ghost" id="hourBtn" title="Toggle 12/24h">12h</button>
+      <button class="btn btn-ghost" id="graphBgBtn" title="Graph background behind clock">Graph BG: OFF</button>
+      <button class="btn btn-ghost" id="settingsBtn" title="Alarms">⏰ Alarms</button>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ ALARM MODAL ============ -->
+<div class="modal-overlay hidden" id="alarmModal">
+  <div class="modal">
+    <div class="modal-title" id="alarmModalTitle">New Alarm</div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Time</label>
+        <input type="time" id="alarmTime" class="text-input">
+      </div>
+      <div class="form-row">
+        <label>Name</label>
+        <input type="text" id="alarmName" class="text-input" placeholder="Good Morning" maxlength="40">
+      </div>
+      <div class="form-row">
+        <label>Days</label>
+        <div class="day-picker" id="dayPicker">
+          <button class="day-btn" data-day="1">Mo</button>
+          <button class="day-btn" data-day="2">Tu</button>
+          <button class="day-btn" data-day="3">We</button>
+          <button class="day-btn" data-day="4">Th</button>
+          <button class="day-btn" data-day="5">Fr</button>
+          <button class="day-btn" data-day="6">Sa</button>
+          <button class="day-btn" data-day="0">Su</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Sound</label>
+        <select id="alarmSound" class="text-input">
+          <option value="chime">Soft Chime</option>
+          <option value="beep">Classic Beep</option>
+          <option value="pulse">Pulse</option>
+          <option value="none">Silent</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>YouTube URL <span class="opt">(optional)</span></label>
+        <input type="text" id="alarmYoutube" class="text-input" placeholder="https://youtube.com/watch?v=…">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="alarmCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="alarmSaveBtn">Save Alarm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ALARMS LIST MODAL ============ -->
+<div class="modal-overlay hidden" id="alarmsListModal">
+  <div class="modal">
+    <div class="modal-title">Alarms</div>
+    <div class="modal-body">
+      <div id="alarmsList" class="alarms-list"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="alarmsListClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ALARM RINGING OVERLAY ============ -->
+<div class="alarm-overlay hidden" id="alarmOverlay">
+  <div class="alarm-ring-box" id="alarmRingBox">
+    <div class="alarm-ring-label">ALARM</div>
+    <div class="alarm-ring-time" id="alarmRingTime">07:00</div>
+    <div class="alarm-ring-name" id="alarmRingName">Good Morning</div>
+    <div class="alarm-yt hidden" id="alarmYtWrap">
+      <div id="alarmYtPlayer"></div>
+      <div class="yt-note hidden" id="ytNote">Browser blocked autoplay — tap the video or Stop/Snooze.</div>
+    </div>
+    <div class="alarm-ring-actions">
+      <button class="btn btn-ghost btn-big" id="snoozeBtn">SNOOZE</button>
+      <button class="btn btn-primary btn-big" id="stopBtn">STOP</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
